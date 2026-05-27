@@ -1,0 +1,41 @@
+services:
+  app:
+    build: .
+    container_name: ms-produtos
+
+    ports:
+      - "8080:8080"
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/feira
+      SPRING_DATASOURCE_USERNAME: feira
+      SPRING_DATASOURCE_PASSWORD: feira123
+
+  db:
+    image: mysql:8.4
+    container_name: mysql-feira
+
+    ports:
+      - "3310:3306"
+
+    environment:
+      MYSQL_DATABASE: feira
+      MYSQL_USER: feira
+      MYSQL_PASSWORD: feira123
+      MYSQL_ROOT_PASSWORD: root123
+
+    volumes:
+      - mysql-data:/var/lib/mysql
+
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  mysql-data:
